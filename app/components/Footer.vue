@@ -1,9 +1,9 @@
 <template>
-  <footer class="mt-10 lg:flex lg:px-27 px-5 py-[54px] pt-[100px] bg-gradient-to-r from-primary-500 to-blue-500 shadow-inner rounded-tl-2xl rounded-tr-2xl text-white relative w-full">
+  <footer class="mt-10 lg:flex lg:px-27 px-5 py-13.5 pt-25 bg-linear-to-r from-primary-500 to-blue-500 shadow-inner rounded-tl-2xl rounded-tr-2xl text-white relative w-full">
     <div class="flex flex-col lg:flex-row justify-between w-full">
       <div class="flex flex-col lg:text-lg">
         <div class="flex space-x-4 items-center">
-          <span class="w-[400px] text-lg font-semibold">
+          <span class="w-100 text-lg font-semibold">
             <p>Pusat Data dan Informasi</p>
             <p>Lembaga Administrasi Negara</p>
           </span>
