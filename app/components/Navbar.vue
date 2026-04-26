@@ -9,6 +9,7 @@
       <span class="px-4 py-2 cursor-pointer hover:rounded-md hover:bg-surface-100 dark:hover:bg-slate-800">Beranda</span>
     </NuxtLink>
 
+    <!--
     <NuxtLink
       to="/lemdik"
       class="relative pb-2 font-semibold h-full content-center hidden lg:inline-flex"
@@ -24,6 +25,7 @@
     >
       <span class="px-4 py-2 cursor-pointer hover:rounded-md hover:bg-surface-100 dark:hover:bg-slate-800">Peta Lemdik</span>
     </NuxtLink>
+    -->
 
     <NuxtLink
       to="/map"

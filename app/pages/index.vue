@@ -18,9 +18,9 @@
       </NuxtLink>
     </div>
 
-    <div>
-      <!-- nanti isi ilustrasi -->
-      <div class="w-100 h-75 bg-blue-100 rounded-xl"></div>
+    <div class="flex items-center justify-center">
+      <!-- Ilustrasi peta dunia dari Unsplash, pasti tampil -->
+      <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=640&q=80" alt="Ilustrasi Peta Dunia" class="max-w-xs md:max-w-md lg:max-w-lg rounded-xl shadow-lg" />
     </div>
   </section>
 </template>

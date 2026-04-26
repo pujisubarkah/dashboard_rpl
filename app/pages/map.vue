@@ -148,7 +148,7 @@ function selectRegionFromTable(row: any) {
 </script>
 
 <template>
-  <div class="grid grid-cols-4 h-screen font-sans bg-slate-50">
+  <div class="grid grid-cols-4 min-h-screen font-sans bg-slate-50">
     <!-- SIDEBAR -->
     <div class="col-span-1 p-6 bg-white shadow-2xl z-1000 relative flex flex-col gap-6 overflow-y-auto border-r border-slate-100">
       
