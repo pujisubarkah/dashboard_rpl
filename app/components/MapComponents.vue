@@ -63,19 +63,23 @@
             :options-onEachFeature="onEachFeature"
             @click="handleGeoJsonClick"
           />
-          <template v-if="filter === 'kementerian' && apiData && starIconRef.value">
-            <l-marker
-              v-for="(item, idx) in (apiData.data || []).filter(i => i.latitude != null && i.longitude != null)"
-              :key="`lembaga-${idx}`"
-              :lat-lng="[item.latitude, item.longitude]"
-              :icon="starIconRef.value"
-              @click="store.setRegion({ name: item.instansi_nama || item.nama, level: filter })"
-            >
+          <template v-if="filter === 'kementerian' && apiData">
+            <l-circle-marker
+                v-for="(item, idx) in (apiData.data || []).filter(i => i.latitude != null && i.longitude != null)"
+                :key="`lembaga-${idx}`"
+                :lat-lng="[item.latitude, item.longitude]"
+                :radius="12"
+                :color="selectedKementerian && selectedKementerian.instansi_id === item.instansi_id ? '#2c5282' : '#3182ce'"
+                :fillColor="selectedKementerian && selectedKementerian.instansi_id === item.instansi_id ? '#2c5282' : '#3182ce'"
+                :fillOpacity="0.7"
+                :stroke="true"
+                @click="() => setSelectedKementerian(item)"
+              >
               <l-popup>
                 <div class="font-semibold">{{ item.instansi_nama || item.nama }}</div>
                 <div class="text-xs text-gray-500 mt-1">{{ item.alamat }}</div>
               </l-popup>
-            </l-marker>
+            </l-circle-marker>
           </template>
         </l-map>
       </ClientOnly>
@@ -92,6 +96,35 @@
       </div>
     </div>
 
+    <!-- Sidebar/table detail dinamis untuk kementerian/lembaga -->
+    <div v-if="filter === 'kementerian' && selectedKementerian" class="mt-6 p-4 bg-white rounded-lg shadow-md border max-w-xl mx-auto">
+      <h3 class="text-lg font-bold mb-2">{{ selectedKementerian.instansi_nama || selectedKementerian.nama }}</h3>
+      <div v-if="selectedKementerian.alamat" class="mb-2 text-sm text-gray-600">{{ selectedKementerian.alamat }}</div>
+      <div class="mb-2">
+        <strong>Kebutuhan RPL:</strong>
+        <ul class="list-disc ml-6">
+          <li v-for="need in selectedKementerian.rpl_needs || []" :key="need.id">
+            JPT Utama: <b>{{ need.jpt_utama }}</b>,
+            JPT Pratama: <b>{{ need.jpt_pratama }}</b>,
+            JA: <b>{{ need.ja }}</b>,
+            JP: <b>{{ need.jp }}</b>,
+            Rencana: <b>{{ need.rencana }}</b>
+          </li>
+        </ul>
+      </div>
+      <div v-if="selectedKementerian.pic && selectedKementerian.pic.length" class="mb-2">
+        <strong>PIC:</strong>
+        <ul class="list-disc ml-6">
+          <li v-for="pic in selectedKementerian.pic" :key="pic.id">
+            {{ pic.nama_lengkap }}<br/>
+            NIP: {{ pic.nip }}<br/>
+            Kontak: {{ pic.kontak }}<br/>
+            Email: {{ pic.email }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
     <!-- Modal kabupaten dihapus karena sudah digantikan sidebar -->
   </div>
 </template>
@@ -100,16 +133,42 @@
 import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue';
 import { useAssessmentStore } from '~/stores/useAssessment';
 
-const starIconRef = ref<any>(null);
-onMounted(async () => {
-  if (import.meta.client) {
-    const leaflet = await import('leaflet');
-    starIconRef.value = leaflet.icon({
-      iconUrl: '/star-marker.svg',
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
-      popupAnchor: [0, -32],
-    });
+
+
+const apiData = ref<ApiData | null>(null);
+const selectedKementerian = ref<any|null>(null);
+
+function setSelectedKementerian(item: any) {
+  selectedKementerian.value = item;
+  store.setRegion({
+    name: item.instansi_nama || item.nama,
+    level: 'lembaga',
+    code: String(item.instansi_id)
+  });
+  // Update rplData agar sidebar dan tabel sinkron
+  const needs = item.rpl_needs || [];
+  const totals = needs.reduce((acc: any, need: any) => {
+    acc.jpt_utama += need.jpt_utama || 0;
+    acc.jpt_pratama += need.jpt_pratama || 0;
+    acc.ja += need.ja || 0;
+    acc.jp += need.jp || 0;
+    acc.rencana += need.rencana || 0;
+    return acc;
+  }, { jpt_utama: 0, jpt_pratama: 0, ja: 0, jp: 0, rencana: 0 });
+  const pic = item.pic?.[0] || null;
+  store.rplData = {
+    ...totals,
+    pic_nama: pic?.nama_lengkap || pic?.nama || '-',
+    pic_nip: pic?.nip || '-',
+    pic_email: pic?.email || '-',
+    pic_kontak: pic?.kontak || '-',
+  };
+}
+
+// Sidebar otomatis menampilkan data instansi pertama yang punya koordinat saat data baru dimuat
+watch(apiData, () => {
+  if (filter.value === 'kementerian' && apiData.value?.data?.length) {
+    selectedKementerian.value = apiData.value.data.find(i => i.latitude != null && i.longitude != null) || null;
   }
 });
 
@@ -163,7 +222,6 @@ interface KabupatenModalData {
 }
 
 const geoData = ref<FeatureCollection | null>(null);
-const apiData = ref<ApiData | null>(null);
 const kabupatenModalData = ref<KabupatenModalData | null>(null);
 const isKabupatenModalOpen = ref(false);
 
@@ -225,12 +283,16 @@ if (import.meta.client) {
 
   watch(filter, async () => {
     closeKabupatenModal();
+    selectedKementerian.value = null;
+    store.setRegion(null);
     await loadGeoData();
     await loadApiData();
   });
 
   watch(selectedYear, async () => {
     closeKabupatenModal();
+    selectedKementerian.value = null;
+    store.setRegion(null);
     await loadApiData();
   });
 }
